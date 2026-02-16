@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Website</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0f172a;
+  color:white;
+  text-align:center;
+}
+.container{
+  max-width:400px;
+  margin:auto;
+  padding:20px;
+}
+.box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:10px;
+  display:none;
+}
+input, textarea{
+  width:95%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:6px;
+  border:none;
+}
+button{
+  padding:10px 20px;
+  background:#22c55e;
+  border:none;
+  border-radius:6px;
+  color:white;
+  cursor:pointer;
+}
+button:hover{
+  background:#16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Page 1 -->
+<div class="box" id="page1" style="display:block;">
+<h2>Login</h2>
+<input type="tel" id="mobile" placeholder="Enter Mobile Number">
+<button onclick="goPage(2)">Next</button>
+</div>
+
+<!-- Page 2 -->
+<div class="box" id="page2">
+<h2>Create Password</h2>
+<input type="password" id="pass">
+<input type="password" id="confirm">
+<button onclick="savePassword()">Next</button>
+</div>
+
+<!-- Page 3 -->
+<div class="box" id="page3">
+<h2>Registration</h2>
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="father" placeholder="Father Name">
+<input type="text" id="mother" placeholder="Mother Name">
+<input type="text" id="address" placeholder="Address">
+<input type="tel" id="emergency" placeholder="Emergency Contact Number">
+<button onclick="saveDetails()">Next</button>
+</div>
+
+<!-- Page 4 -->
+<div class="box" id="page4">
+<h2>Emergency Message</h2>
+<textarea id="message"></textarea>
+<button onclick="saveMessage()">Next</button>
+</div>
+
+<!-- Page 5 -->
+<div class="box" id="page5">
+<h2>Emergency</h2>
+<button onclick="triggerEmergency()">SEND EMERGENCY 🚨</button>
+<p id="status"></p>
+</div>
+
+</div>
+
+<script>
+
+function goPage(num){
+  document.querySelectorAll(".box").forEach(el=>el.style.display="none");
+  document.getElementById("page"+num).style.display="block";
+}
+
+function savePassword(){
+
+  let password = document.getElementById("pass").value;
+  let confirmPass = document.getElementById("confirm").value;
+
+  if(password === "" || confirmPass === ""){
+    alert("Enter password in both fields");
+    return;
+  }
+
+  if(password !== confirmPass){
+    alert("Password mismatch");
+    return;
+  }
+
+  localStorage.setItem("password", password);
+  goPage(3);
+}
+
+function saveDetails(){
+  let emergencyNum = document.getElementById("emergency").value;
+  localStorage.setItem("emergency", emergencyNum);
+  goPage(4);
+}
+
+function saveMessage(){
+  let msg = document.getElementById("message").value;
+  localStorage.setItem("message", msg);
+  goPage(5);
+}
+
+function triggerEmergency(){
+
+  let number = localStorage.getItem("emergency");
+  let msg = localStorage.getItem("message");
+
+  if(!number){
+    alert("Emergency number not saved");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(function(pos){
+
+    let lat = pos.coords.latitude;
+    let lon = pos.coords.longitude;
+
+    let locationLink = "https://maps.google.com/?q="+lat+","+lon;
+
+    window.location.href = "tel:"+number;
+
+    window.open("sms:"+number+"?body="+encodeURIComponent(msg+" Location: "+locationLink));
+
+    document.getElementById("status").innerText="Call & SMS ready with location";
+
+  }, function(){
+    alert("Location permission denied");
+  });
+
+}
+
+</script>
+
+</body>
+</html>
